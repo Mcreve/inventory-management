@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -204,6 +205,7 @@ export default {
     shipped: 'Shipped',
     processing: 'Processing',
     backordered: 'Backordered',
+    submitted: 'Submitted',
     inStock: 'In Stock',
     lowStock: 'Low Stock',
     adequate: 'Adequate'
@@ -309,6 +311,48 @@ export default {
     english: 'English',
     japanese: 'Japanese',
     selectLanguage: 'Select Language'
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Plan and submit restocking orders based on demand forecasts',
+    budget: 'Available Budget',
+    budgetUsed: 'Budget Used',
+    budgetRemaining: 'Remaining',
+    remaining: 'Remaining',
+    recommendations: 'Recommended Items',
+    noRecommendations: 'No items to recommend at this budget level',
+    placeOrder: 'Place Order',
+    submitting: 'Submitting...',
+    orderSuccess: 'Restocking order submitted successfully',
+    orderError: 'Failed to submit restocking order',
+    demandGap: 'Demand Gap',
+    recommendedQty: 'Rec. Qty',
+    estCost: 'Est. Cost',
+    selected: 'Selected',
+    selectedItems: 'Selected Items',
+    totalCost: 'Total Cost',
+    itemsSelected: '{count} items selected',
+    itemsAvailable: 'items available',
+    leadTime: 'Lead Time',
+    days: '{count} days',
+    submittedOrders: 'Submitted Orders',
+    noSubmittedOrders: 'No submitted restocking orders yet',
+    orderNumber: 'Order #',
+    submitDate: 'Submit Date',
+    expectedDelivery: 'Expected Delivery',
+    confirmTitle: 'Confirm Restocking Order',
+    confirmMessage: 'Submit restocking order for {count} items totaling {total}?',
+    table: {
+      sku: 'SKU',
+      itemName: 'Item Name',
+      trend: 'Trend',
+      demandGap: 'Demand Gap',
+      unitCost: 'Unit Cost',
+      recQty: 'Rec. Qty',
+      estCost: 'Est. Cost'
+    }
   },
 
   // Common
