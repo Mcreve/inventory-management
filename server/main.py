@@ -2,6 +2,8 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
 from pydantic import BaseModel
+from datetime import datetime, timedelta
+import uuid
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
 
 app = FastAPI(title="Factory Inventory Management System")
@@ -120,6 +122,16 @@ class CreatePurchaseOrderRequest(BaseModel):
     expected_delivery_date: str
     notes: Optional[str] = None
 
+class RestockItem(BaseModel):
+    item_sku: str
+    item_name: str
+    quantity: int
+    unit_cost: float
+
+class RestockOrderRequest(BaseModel):
+    items: List[RestockItem]
+    total_budget: float
+
 # API endpoints
 @app.get("/")
 def root():
@@ -152,6 +164,57 @@ def get_orders(
     filtered_orders = apply_filters(orders, warehouse, category, status)
     filtered_orders = filter_by_month(filtered_orders, month)
     return filtered_orders
+
+@app.get("/api/orders/restock")
+def get_restock_orders():
+    """Get all submitted restocking orders."""
+    return restock_orders
+
+@app.post("/api/orders/restock")
+def submit_restock_order(request: RestockOrderRequest):
+    """Submit a restocking order. Creates orders with 'Submitted' status and estimated delivery."""
+    if not request.items:
+        raise HTTPException(status_code=400, detail="No items provided")
+
+    now = datetime.now()
+    lead_time_days = 10
+    expected_delivery = now + timedelta(days=lead_time_days)
+
+    order_id = str(uuid.uuid4())[:8]
+    order_number = f"RST-{len(restock_orders) + 1:04d}"
+
+    order_items = []
+    total_value = 0
+    for item in request.items:
+        item_total = round(item.quantity * item.unit_cost, 2)
+        total_value += item_total
+        order_items.append({
+            "name": item.item_name,
+            "sku": item.item_sku,
+            "quantity": item.quantity,
+            "unit_price": item.unit_cost,
+            "total": item_total
+        })
+
+    new_order = {
+        "id": f"restock-{order_id}",
+        "order_number": order_number,
+        "customer": "Internal Restock",
+        "items": order_items,
+        "status": "Submitted",
+        "order_date": now.strftime("%Y-%m-%dT%H:%M:%S"),
+        "expected_delivery": expected_delivery.strftime("%Y-%m-%dT%H:%M:%S"),
+        "total_value": round(total_value, 2),
+        "warehouse": None,
+        "category": None,
+        "lead_time_days": lead_time_days
+    }
+
+    # Store in restock orders and add to main orders list
+    restock_orders.append(new_order)
+    orders.append(new_order)
+
+    return new_order
 
 @app.get("/api/orders/{order_id}", response_model=Order)
 def get_order(order_id: str):
@@ -303,6 +366,67 @@ def get_monthly_trends():
     result = list(months.values())
     result.sort(key=lambda x: x['month'])
     return result
+
+# Estimated costs for demand forecast items not found in inventory
+ESTIMATED_COSTS = {
+    "WDG-001": 35.00,
+    "BRG-102": 55.00,
+    "GSK-203": 15.00,
+    "MTR-304": 350.00,
+    "FLT-405": 12.00,
+    "VLV-506": 75.00,
+}
+
+# In-memory store for submitted restock orders
+restock_orders = []
+
+@app.get("/api/restock/recommendations")
+def get_restock_recommendations(budget: float = 50000):
+    """Get restocking recommendations based on demand gap, prioritized by highest unmet demand."""
+    recommendations = []
+
+    for forecast in demand_forecasts:
+        demand_gap = forecast["forecasted_demand"] - forecast["current_demand"]
+        if demand_gap <= 0:
+            continue
+
+        # Try to match with inventory item by SKU or name
+        inv_match = next(
+            (item for item in inventory_items
+             if item["sku"] == forecast["item_sku"] or item["name"] == forecast["item_name"]),
+            None
+        )
+
+        if inv_match:
+            unit_cost = inv_match["unit_cost"]
+            category = inv_match["category"]
+            warehouse = inv_match["warehouse"]
+        else:
+            unit_cost = ESTIMATED_COSTS.get(forecast["item_sku"], 50.00)
+            category = "General"
+            warehouse = "San Francisco"
+
+        max_affordable = int(budget // unit_cost) if unit_cost > 0 else 0
+        recommended_qty = min(demand_gap, max_affordable)
+
+        recommendations.append({
+            "item_sku": forecast["item_sku"],
+            "item_name": forecast["item_name"],
+            "current_demand": forecast["current_demand"],
+            "forecasted_demand": forecast["forecasted_demand"],
+            "demand_gap": demand_gap,
+            "trend": forecast["trend"],
+            "unit_cost": unit_cost,
+            "recommended_quantity": recommended_qty,
+            "estimated_cost": round(recommended_qty * unit_cost, 2),
+            "category": category,
+            "warehouse": warehouse
+        })
+
+    # Sort by demand gap descending (highest unmet demand first)
+    recommendations.sort(key=lambda x: x["demand_gap"], reverse=True)
+    return recommendations
+
 
 if __name__ == "__main__":
     import uvicorn

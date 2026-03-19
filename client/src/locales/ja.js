@@ -6,6 +6,7 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -204,6 +205,7 @@ export default {
     shipped: '出荷済み',
     processing: '処理中',
     backordered: 'バックオーダー',
+    submitted: '提出済み',
     inStock: '在庫あり',
     lowStock: '在庫僅少',
     adequate: '適量'
@@ -309,6 +311,48 @@ export default {
     english: 'English',
     japanese: '日本語',
     selectLanguage: '言語を選択'
+  },
+
+  // Restocking
+  restocking: {
+    title: '補充',
+    description: '需要予測に基づいて補充注文を計画・提出',
+    budget: '利用可能予算',
+    budgetUsed: '使用済み予算',
+    budgetRemaining: '残り',
+    remaining: '残り',
+    recommendations: '推奨品目',
+    noRecommendations: 'この予算レベルでは推奨品目はありません',
+    placeOrder: '注文する',
+    submitting: '送信中...',
+    orderSuccess: '補充注文が正常に送信されました',
+    orderError: '補充注文の送信に失敗しました',
+    demandGap: '需要ギャップ',
+    recommendedQty: '推奨数量',
+    estCost: '見積費用',
+    selected: '選択済み',
+    selectedItems: '選択品目',
+    totalCost: '合計費用',
+    itemsSelected: '{count}品目選択',
+    itemsAvailable: '品目利用可能',
+    leadTime: 'リードタイム',
+    days: '{count}日',
+    submittedOrders: '提出済み注文',
+    noSubmittedOrders: '提出済みの補充注文はありません',
+    orderNumber: '注文番号',
+    submitDate: '提出日',
+    expectedDelivery: '予定配達日',
+    confirmTitle: '補充注文の確認',
+    confirmMessage: '{count}品目、合計{total}の補充注文を送信しますか？',
+    table: {
+      sku: 'SKU',
+      itemName: '品目名',
+      trend: 'トレンド',
+      demandGap: '需要ギャップ',
+      unitCost: '単価',
+      recQty: '推奨数量',
+      estCost: '見積費用'
+    }
   },
 
   // Common
